@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SolarOS-Cloud</title>
+  <style>
+    :root {
+      --bg: #e9f3ea;
+      --panel: rgba(255, 252, 245, 0.9);
+      --accent: #1f6f54;
+      --sun: #e5a93c;
+      --text: #163026;
+      --border: rgba(22, 48, 38, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 82% 14%, rgba(229, 169, 60, 0.45), transparent 34%),
+        linear-gradient(160deg, #d8efe0 0%, #f4f7ec 55%, #cfe5d8 100%);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .topbar {
+      height: 40px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .desktop {
+      flex: 1;
+      position: relative;
+      padding: 20px;
+    }
+    .window {
+      width: min(560px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 14px 32px rgba(22, 48, 38, 0.14);
+      overflow: hidden;
+    }
+    .win-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--accent);
+      color: #fff;
+      cursor: grab;
+      user-select: none;
+      font-weight: 600;
+    }
+    .win-body { padding: 16px; line-height: 1.5; }
+    .dock {
+      margin: 0 auto 14px;
+      padding: 8px 12px;
+      display: flex;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    button {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover { background: #eef7f1; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <span>SolarOS-Cloud 0.2</span>
+    <span id="clock">--:--</span>
+  </header>
+
+  <main class="desktop">
+    <section class="window" id="win">
+      <div class="win-bar" id="dragHandle">
+        <span id="winTitle">Welcome to SolarOS</span>
+        <button type="button" id="resetBtn">Reset</button>
+      </div>
+      <div class="win-body" id="winBody">
+        <p>Your Solarpunk cloud desktop is live on GitHub Pages.</p>
+        <p>Use the dock below to switch apps, or drag this window around.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="dock" aria-label="App Dock">
+    <button type="button" data-app="notes">Notes</button>
+    <button type="button" data-app="store">App Store</button>
+    <button type="button" data-app="wiki">Wiki</button>
+  </nav>
+
+  <script>
+    const clock = document.getElementById("clock");
+    const updateClock = () => {
+      clock.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    };
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    const win = document.getElementById("win");
+    const handle = document.getElementById("dragHandle");
+    let dragging = false, offsetX = 0, offsetY = 0;
+    handle.addEventListener("pointerdown", (e) => {
+      if (e.target.tagName === "BUTTON") return;
+      dragging = true;
+      const rect = win.getBoundingClientRect();
+      offsetX = e.clientX - rect.left;
+      offsetY = e.clientY - rect.top;
+      handle.setPointerCapture(e.pointerId);
+    });
+    handle.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      win.style.position = "absolute";
+      win.style.left = `${Math.max(0, e.clientX - offsetX)}px`;
+      win.style.top = `${Math.max(0, e.clientY - offsetY)}px`;
+    });
+    handle.addEventListener("pointerup", () => { dragging = false; });
+
+    const apps = {
+      notes: ["Solar Notes", "<textarea style='width:100%;height:120px;' placeholder='Write ideas here...'></textarea>"],
+      store: ["Solar App Store", "<ul><li>Solarpunk Browser (ready)</li><li>Garden Maps (planned)</li><li>AI Helper (planned)</li></ul>"],
+      wiki: ["Solar Wiki", "<p>Solarpunk blends renewable energy, community tech, and nature-friendly design.</p>"]
+    };
+    const winTitle = document.getElementById("winTitle");
+    const winBody = document.getElementById("winBody");
+    document.querySelectorAll(".dock button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [title, html] = apps[btn.dataset.app];
+        winTitle.textContent = title;
+        winBody.innerHTML = html;
+      });
+    });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      win.style.position = "";
+      win.style.left = "";
+      win.style.top = "";
+      winTitle.textContent = "Welcome to SolarOS";
+      winBody.innerHTML = "<p>Your Solarpunk cloud desktop is live on GitHub Pages.</p>";
+    });
+  </script>
+
+<!-- 1. In <head> or inside your existing <style> -->
+<style>
+  .app-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(145deg, #1f6f54, #3b9473);
+    color: #fffdf7;
+    font-size: 20px;
+    position: relative;
+    border: 1px solid rgba(22, 48, 38, 0.18);
+  }
+  .app-icon[data-ext="true"]::after {
+    content: "↗";
+    position: absolute;
+    right: 4px;
+    top: 2px;
+    font-size: 11px;
+    color: #ffe08a;
+  }
+</style>
+
+<!-- 2. Browser snippet -->
+<div id="browserApp" style="display:flex;flex-direction:column;gap:8px;">
+  <div style="display:flex;gap:6px;">
+    <input id="urlInput" type="url" placeholder="https://www.youtube.com/embed/..." style="flex:1;padding:6px 10px;" />
+    <button type="button" id="goBtn">Go</button>
+    <button type="button" id="extBtn">New Tab</button>
+  </div>
+  <iframe id="webFrame" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms"
+          style="width:100%;height:260px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;"></iframe>
+  <p id="frameNote" style="margin:0;font-size:12px;opacity:.8;"></p>
+</div>
+
+<!-- 3. Scripts together (avoids re-declaring variables) -->
+<script>
+  const urlInput = document.getElementById("urlInput");
+  const webFrame = document.getElementById("webFrame");
+  const frameNote = document.getElementById("frameNote");
+  const allowEmbedHosts = ["www.youtube.com", "youtube-nocookie.com", "player.vimeo.com"];
+
+  function openUrl(raw) {
+    let url;
+    try { url = new URL(raw.startsWith("http") ? raw : "https://" + raw); }
+    catch { frameNote.textContent = "Enter a valid URL."; return; }
+    document.getElementById("extBtn").onclick = () => window.open(url.href, "_blank", "noopener,noreferrer");
+
+    if (allowEmbedHosts.includes(url.hostname) && url.pathname.includes("/embed/")) {
+      webFrame.src = url.href;
+      frameNote.textContent = "Embedded via approved frame host.";
+    } else {
+      webFrame.src = "about:blank";
+      frameNote.textContent = `${url.hostname} usually blocks iframes—use New Tab for full login & browsing.`;
+    }
+  }
+  document.getElementById("goBtn").onclick = () => openUrl(urlInput.value.trim());
+
+  function renderAppIcon(app) {
+    return `<span class="app-icon" data-ext="${app.external ? "true" : "false"}" aria-hidden="true">${app.icon}</span>`;
+  }
+</script>
+
+<script>
+  const enc = new TextEncoder();
+  const dec = new TextDecoder();
+
+  function toB64(bytes) {
+    return btoa(String.fromCharCode(...new Uint8Array(bytes)));
+  }
+  function fromB64(b64) {
+    return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  }
+
+  async function deriveKey(passphrase, salt) {
+    const baseKey = await crypto.subtle.importKey(
+      "raw",
+      enc.encode(passphrase),
+      "PBKDF2",
+      false,
+      ["deriveKey"]
+    );
+    return crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256" },
+      baseKey,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"]
+    );
+  }
+
+  async function encryptSecret(plainText, passphrase) {
+    const salt = crypto.subtle.getRandomValues(new Uint8Array(16));
+    const iv = crypto.subtle.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(passphrase, salt);
+    const cipherBuf = await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv },
+      key,
+      enc.encode(plainText)
+    );
+    return JSON.stringify({
+      v: 1,
+      salt: toB64(salt),
+      iv: toB64(iv),
+      data: toB64(cipherBuf),
+    });
+  }
+
+  async function decryptSecret(payloadJson, passphrase) {
+    const payload = JSON.parse(payloadJson);
+    const salt = fromB64(payload.salt);
+    const iv = fromB64(payload.iv);
+    const data = fromB64(payload.data);
+    const key = await deriveKey(passphrase, salt);
+    const plainBuf = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv },
+      key,
+      data
+    );
+    return dec.decode(plainBuf);
+  }
+</script>
